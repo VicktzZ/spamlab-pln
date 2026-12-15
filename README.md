@@ -1,65 +1,48 @@
-# SpamLab — filtro de e-mail com PLN
+# SpamLab — Naive Bayes Email Spam Filter (TypeScript)
 
-Demo para a disciplina de Processamento de Linguagem Natural (FATEC Cotia).
-Classificador **Naive Bayes** escrito do zero em TypeScript, exposto por uma API
-(`/api/classify`) e uma interface web em Next.js.
+Zero-dependency **Multinomial Naive Bayes** spam classifier written from scratch in **TypeScript**, exposed through a Next.js API (`/api/classify`) and interactive web UI.
 
-**Demo:** https://spamlab-pln.vercel.app · **Código:** https://github.com/VicktzZ/spamlab-pln
+**Live Demo:** https://spamlab-pln.vercel.app · **Source:** https://github.com/VicktzZ/spamlab-pln
 
-## Rodar localmente
+---
+
+## Highlights
+
+- **From-scratch NLP & ML:** Custom tokenizer, Laplace-smoothed Naive Bayes training/inference, and 5-fold cross-validation (`lib/naive-bayes.ts`).
+- **Bilingual Corpus:** Curated Portuguese and English spam/ham dataset (`lib/dataset.ts`) with URL-shortener detection (`bit.ly`) and false-positive hardening.
+- **Server-Rendered Metrics:** Accuracy and confusion matrix rendered on the server (`app/page.tsx`) alongside interactive word-level feature highlighting (`components/Classifier.tsx`).
+- **Unit Tests:** Native `node --test` suite covering tokenization, classification, highlighting, and 5-fold cross-validation (`tests/`).
+
+---
+
+## Running Locally
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # testes unitários (node --test, sem dependências extras)
+npm test           # unit tests (node --test, zero external test deps)
 ```
 
-## Publicar na Vercel
+---
 
-Opção 1 — CLI:
-
-```bash
-npx vercel login
-npx vercel --prod
-```
-
-Opção 2 — GitHub: suba esta pasta para um repositório e use "Add New → Project"
-em vercel.com/new. O framework (Next.js) é detectado automaticamente.
-
-## API
+## API Usage
 
 ```bash
-curl -X POST https://SEU-PROJETO.vercel.app/api/classify \
+curl -X POST https://spamlab-pln.vercel.app/api/classify \
   -H "Content-Type: application/json" \
-  -d '{"text":"PARABÉNS!!! Clique no link e ganhe R$ 10.000"}'
+  -d '{"text":"CONGRATULATIONS! Click the link now to claim your prize"}'
 ```
 
-`GET /api/classify` devolve as métricas do modelo (acurácia, matriz de confusão).
+`GET /api/classify` returns model evaluation metrics (accuracy and confusion matrix).
 
-## Estrutura
+---
 
-- `lib/naive-bayes.ts` — tokenização, treino, classificação e avaliação
-- `lib/dataset.ts` — corpus didático (spam/ham, português e inglês) e divisão treino/teste
-- `lib/model.ts` — treina o modelo uma vez por instância serverless
-- `app/api/classify/route.ts` — endpoint
-- `app/page.tsx` — página (Server Component: métricas já vêm no HTML)
-- `components/Classifier.tsx` — formulário, resultado e destaque das palavras (client)
-- `lib/format.ts` — formatação compartilhada (porcentagem, nomes das features)
-- `tests/` — testes do tokenizador, classificador, destaque e validação cruzada
+## Project Structure
 
-## Roadmap
-
-Já feito: destaque das palavras na própria mensagem, validação cruzada 5-fold, métricas renderizadas no servidor,
-classificação automática ao escolher exemplo (Ctrl+Enter no texto), correção do falso positivo `usd` em palavras como
-"Husdon", detecção de encurtadores de link (`bit.ly`), CORS na API, favicon e metadados, testes unitários.
-
-Backlog mapeado:
-
-- Corpus maior e real (SMS Spam Collection, datasets PT-BR) com split estratificado
-- Bigramas/TF-IDF e stemming para português (RSLP)
-- Slider de limiar de decisão, mostrando o trade-off falso positivo × falso negativo
-- Modo escuro (as cores já são variáveis CSS)
-- Rate limit na API (Vercel Firewall)
-- CI no GitHub Actions (testes + build)
-- Classificação em lote (`POST` com lista de textos)
-- Comparar com outro algoritmo (regressão logística) na mesma tela
+- `lib/naive-bayes.ts` — Tokenization, training, classification, and cross-validation
+- `lib/dataset.ts` — Bilingual corpus (PT/EN) and train/test split
+- `lib/model.ts` — Singleton serverless model initialization
+- `app/api/classify/route.ts` — REST endpoint (`GET` metrics / `POST` inference)
+- `app/page.tsx` — Server Component rendering baseline metrics
+- `components/Classifier.tsx` — Interactive form with token contribution highlighting
+- `tests/` — Unit and cross-validation test suite
